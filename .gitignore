@@ -1,13 +1,7 @@
-#### Visual Studio Settings ####
-
-## cache/options directory
+# Visual Studio Settings
 .vs
-
-## user-specific files
 *.user
 
-
-#### Build ####
-
-# Output
+# Builds
 build/
+debug/
