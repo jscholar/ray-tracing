@@ -1,6 +1,7 @@
 # Visual Studio Settings
 .vs
 *.user
+*.sln
 
 # Builds
 build/
