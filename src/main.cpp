@@ -10,6 +10,7 @@
 #include "objects/material.h"
 #include "objects/sphere.h"
 #include "camera.h"
+#include "config/image_spec.h"
 
 #include <fstream>
 #include <string>
@@ -25,15 +26,13 @@ int main() {
 	image_file.open(file_name);
 
 	// Image
-	const auto aspect_ratio = 16.0 / 9.0;
-	const int image_width = 1920;
-	const int image_height = static_cast<int>(image_width / aspect_ratio);
+	ImageSpec image = image_specs::_1080();
 
 	// Render Settings
 	auto num_samples = 10;
 
 	// Camera
-	camera cam1(point3(0, 0, 0), 60, aspect_ratio);
+	camera cam1(point3(0, 0, 0), 60, image.aspect_ratio);
 
 	// Materials
 	auto mat_stone = std::make_shared<stone>();
@@ -59,16 +58,16 @@ int main() {
 	hit_list spheres = hit_list(sphere_vec);
 
 	// Render
-	image_file << "P3\n" << image_width << " " << image_height << "\n255\n";
+	image_file << "P3\n" << image.width << " " << image.height << "\n255\n";
 
-	for (int j = image_height - 1; j >= 0; --j) {
+	for (int j = image.height - 1; j >= 0; --j) {
 		std::cerr << "\rScanlines remaining: " << j << ' ' << std::flush;
-		for (int i = 0; i < image_width; ++i) {
+		for (int i = 0; i < image.width; ++i) {
 
 			color stacked_color = color(0, 0, 0);
 			for (int sample_number = 0; sample_number < num_samples; ++sample_number) {
-				auto u = (i + math_utils::random_double()) / (image_width - 1);
-				auto v = (j + math_utils::random_double()) / (image_height - 1);
+				auto u = (i + math_utils::random_double()) / (image.width - 1);
+				auto v = (j + math_utils::random_double()) / (image.height - 1);
 
 				color pixel_color = ray_tracer::ray_color(cam1.get_ray(u, v), spheres, 0);
 
