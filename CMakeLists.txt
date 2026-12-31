@@ -2,8 +2,10 @@ cmake_minimum_required(VERSION 4.3.0)
 
 project(ray_tracing LANGUAGES CXX)
 
-add_executable(ray_tracing
-    apps/render.cpp
+## Ensure that the compiler does not use any extensions to the C++ standard
+set(CMAKE_CXX_EXTENSIONS off)
+
+add_library(ray_tracing_core STATIC
     src/io/color.cpp
     src/scene/hit_list.cpp
     src/scene/hittable.cpp
@@ -18,11 +20,14 @@ add_executable(ray_tracing
     src/rendering/camera.cpp
     src/rendering/image_spec.cpp
     src/io/ppm.cpp
+)
+target_include_directories(ray_tracing_core PUBLIC src scenes)
+target_compile_features(ray_tracing_core PUBLIC cxx_std_20)
+
+
+add_executable(ray_tracing
+    apps/render.cpp
     scenes/example_scene.cpp
 )
-
-target_include_directories(ray_tracing PRIVATE src ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_features(ray_tracing PRIVATE cxx_std_20)
-
-## Ensure that the compiler does not use any extensions to the C++ standard
-set_target_properties(ray_tracing PROPERTIES CXX_EXTENSIONS off)
+target_include_directories(ray_tracing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ray_tracing PRIVATE ray_tracing_core)
