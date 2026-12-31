@@ -42,6 +42,7 @@ int main() {
 	auto mat_gold = std::make_shared<gold>();
 	auto mat_metal = std::make_shared<metal>();
 
+	// Scene
 	std::shared_ptr<sphere> sphere2 = std::make_shared<sphere>(sphere(point3(0, 1, -8.5), 1.5, color(0.0, 1.0, 0.0), mat_gold));
 	std::shared_ptr<sphere> sphere3 = std::make_shared<sphere>(sphere(point3(-2.5, 0.5, -10), 1.0, color(0.0, 1.0, 0.0), mat_metal));
 	std::shared_ptr<sphere> sphere5 = std::make_shared<sphere>(sphere(point3(0.25, -0.25, -6.5), 0.25, color(0.0, 1.0, 0.0), mat_metal));
@@ -57,11 +58,10 @@ int main() {
 	std::vector<std::shared_ptr<hittable>> sphere_vec = { sphere2, sphere3, sphere5, hill1, mountain1, earth, moon, moon2 };
 	hit_list spheres = hit_list(sphere_vec);
 
-	// Render
-	image_file << "P3\n" << image.width << " " << image.height << "\n255\n";
-
+	// Render pixels
+	std::vector<color> pixel_colors(image.width * image.height);
+	int pixel_index = 0;
 	for (int j = image.height - 1; j >= 0; --j) {
-		std::cerr << "\rScanlines remaining: " << j << ' ' << std::flush;
 		for (int i = 0; i < image.width; ++i) {
 
 			color stacked_color = color(0, 0, 0);
@@ -75,8 +75,14 @@ int main() {
 			}
 
 			stacked_color /= num_samples;
-			write_color(image_file, stacked_color);
+			pixel_colors[pixel_index++] = stacked_color;
 		}
+	}
+
+	// Write Image
+	image_file << "P3\n" << image.width << " " << image.height << "\n255\n";
+	for (const auto& pixel_color : pixel_colors) {
+		write_color(image_file, pixel_color);
 	}
 
 	std::cerr << "\nDone.\n";
