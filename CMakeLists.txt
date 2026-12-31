@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 4.3.0)
 project(ray_tracing LANGUAGES CXX)
 
 add_executable(ray_tracing
-    apps/render/main.cpp
+    apps/render.cpp
     src/io/color.cpp
     src/scene/hit_list.cpp
     src/scene/hittable.cpp
