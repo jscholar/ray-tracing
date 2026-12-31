@@ -1,6 +1,6 @@
 #include "io/color.h"
 
-#include "physics/vec3.h"
+#include "math/vec3.h"
 
 #include <iostream>
 #include <algorithm>
