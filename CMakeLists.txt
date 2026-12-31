@@ -31,3 +31,11 @@ add_executable(ray_tracing
 )
 target_include_directories(ray_tracing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ray_tracing PRIVATE ray_tracing_core)
+
+add_executable(benchmark
+    apps/benchmark.cpp
+    scenes/example_scene.cpp
+)
+target_include_directories(benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(benchmark PRIVATE ray_tracing_core)
+

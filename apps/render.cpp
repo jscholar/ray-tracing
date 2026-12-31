@@ -38,5 +38,5 @@ int main() {
 	image_file.open(file_name);
 	write_ppm(image_file, pixel_colors, image);
 
-	std::cerr << "\nDone.\n";
+	std::cout << "\nDone.\n";
 }
