@@ -20,7 +20,7 @@ add_executable(ray_tracing
 )
 
 target_include_directories(ray_tracing PRIVATE include)
-target_compile_features(ray_tracing PRIVATE cxx_std_17)
+target_compile_features(ray_tracing PRIVATE cxx_std_20)
 
 ## Ensure that the compiler does not use any extensions to the C++ standard
 set_target_properties(ray_tracing PROPERTIES CXX_EXTENSIONS off)

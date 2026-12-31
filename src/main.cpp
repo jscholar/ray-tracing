@@ -29,10 +29,13 @@ int main() {
 	ImageSpec image = image_specs::_1080();
 
 	// Render Settings
-	auto num_samples = 10;
+	RenderSettings render_settings = {
+		.num_samples = 10,
+		.max_bounces = 5
+	};
 
 	// Camera
-	camera cam1(point3(0, 0, 0), 60, image.aspect_ratio);
+	camera cam1(point3(0, 0, 0), 75, image.aspect_ratio);
 
 	// Materials
 	auto mat_stone = std::make_shared<stone>();
@@ -59,25 +62,7 @@ int main() {
 	hit_list spheres = hit_list(sphere_vec);
 
 	// Render pixels
-	std::vector<color> pixel_colors(image.width * image.height);
-	int pixel_index = 0;
-	for (int j = image.height - 1; j >= 0; --j) {
-		for (int i = 0; i < image.width; ++i) {
-
-			color stacked_color = color(0, 0, 0);
-			for (int sample_number = 0; sample_number < num_samples; ++sample_number) {
-				auto u = (i + math_utils::random_double()) / (image.width - 1);
-				auto v = (j + math_utils::random_double()) / (image.height - 1);
-
-				color pixel_color = ray_tracer::ray_color(cam1.get_ray(u, v), spheres, 0);
-
-				stacked_color += pixel_color;
-			}
-
-			stacked_color /= num_samples;
-			pixel_colors[pixel_index++] = stacked_color;
-		}
-	}
+	std::vector<color> pixel_colors = ray_tracer::render(cam1, spheres, image, render_settings);
 
 	// Write Image
 	image_file << "P3\n" << image.width << " " << image.height << "\n255\n";

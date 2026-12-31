@@ -2,16 +2,17 @@
 
 #include "physics/vec3.h"
 #include "physics/ray.h"
-#include "physics/scattering.h"
 #include "objects/hittable.h"
 #include "objects/hittable_object.h"
 #include "objects/material.h"
+#include "physics/math_utils.h"
 
 #include <memory>
 #include <algorithm>
+#include <vector>
 
-color ray_tracer::ray_color(const ray& r, const hittable& hittable_entity, int bounce) {
-	if (bounce <= 5) {
+color ray_tracer::ray_color(const ray& r, const hittable& hittable_entity, int bounce, const int& max_bounces) {
+	if (bounce <= max_bounces) {
 		std::optional<hit_record> possible_hit = hittable_entity.find_hit(r, 0.001, 100.0);
 
 		if (possible_hit.has_value()) {
@@ -28,7 +29,7 @@ color ray_tracer::ray_color(const ray& r, const hittable& hittable_entity, int b
 			// Get attenuation
 			color attenuating_color = mat->get_reflectiveness();
 
-			color new_color = ray_color(s, hittable_entity, bounce + 1);
+			color new_color = ray_color(s, hittable_entity, bounce + 1, max_bounces);
 
 			// Prevents white speckles
 			new_color[0] = std::clamp(new_color[0], 0.0, 1.0);
@@ -48,4 +49,29 @@ color ray_tracer::ray_color(const ray& r, const hittable& hittable_entity, int b
 
 vec3 ray_tracer::ray_scatter(vec3& incoming_direction, const material& material_hit, vec3& surface_normal) {
 	return vec3();
+}
+
+std::vector<color> ray_tracer::render(const camera& cam, const hittable& hittable_entity, const ImageSpec& image, const RenderSettings& render_settings) {
+	std::vector<color> pixel_colors(image.width * image.height);
+
+	int pixel_index = 0;
+	for (int j = image.height - 1; j >= 0; --j) {
+		for (int i = 0; i < image.width; ++i) {
+
+			color stacked_color = color(0, 0, 0);
+			for (int sample_number = 0; sample_number < render_settings.num_samples; ++sample_number) {
+				auto u = (i + math_utils::random_double()) / (image.width - 1);
+				auto v = (j + math_utils::random_double()) / (image.height - 1);
+
+				color pixel_color = ray_tracer::ray_color(cam.get_ray(u, v), hittable_entity, 0, render_settings.max_bounces);
+
+				stacked_color += pixel_color;
+			}
+
+			stacked_color /= render_settings.num_samples;
+			pixel_colors[pixel_index++] = stacked_color;
+		}
+	}
+
+	return pixel_colors;
 }
