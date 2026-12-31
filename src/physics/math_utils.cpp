@@ -41,3 +41,7 @@ vec3 math_utils::random_vector(double min_magnitude, double max_magnitude) {
 
 	return random_vector(magnitude);
 }
+
+double math_utils::degrees_to_radians(double degrees) {
+	return degrees * M_PI / 180.0;
+}

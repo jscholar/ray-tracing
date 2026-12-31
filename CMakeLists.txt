@@ -15,6 +15,7 @@ add_executable(ray_tracing
     src/physics/ray_tracer.cpp
     src/physics/scattering.cpp
     src/physics/vec3.cpp
+    src/camera.cpp
 )
 
 target_include_directories(ray_tracing PRIVATE include)

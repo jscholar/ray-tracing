@@ -20,4 +20,6 @@ namespace math_utils {
 	 * @param max_magnitude: Maximum magnitude of generated vector [exclusive]
 	*/
 	vec3 random_vector(double min_magnitude, double max_magnitude);
+
+	double degrees_to_radians(double degrees);
 }
