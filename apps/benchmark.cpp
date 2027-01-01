@@ -15,20 +15,43 @@
 #include <chrono>
 #include <nlohmann/json.hpp>
 
-std::string file_name { "benchmark-image.ppm" };
+struct BenchmarkRecord {
+	std::chrono::duration<double> elapsed_seconds;
+	std::string build_config;
+	RenderSettings render_settings;
+	ImageSpec image_spec;
+
+	void to_json(nlohmann::json& j) const {
+		j = nlohmann::json{
+			{"elapsed_seconds", elapsed_seconds.count()},
+			{"build_config", build_config},
+			{"render_settings", render_settings},
+			{"image_spec", image_spec}
+		};
+	}
+};
 
 void record_benchmark(
 	const std::chrono::duration<double>& elapsed_time,
-	const RenderSettings& render_setting
+	const RenderSettings& render_setting,
+	const ImageSpec& image_spec
 ) {
-	nlohmann::json benchmark_data;
-	benchmark_data["elapsed_time"] = elapsed_time.count();
-	to_json(benchmark_data["render_settings"], render_setting);
+	BenchmarkRecord record = {
+		.elapsed_seconds = elapsed_time,
+		.build_config = BUILD_CONFIG,
+		.render_settings = render_setting,
+		.image_spec = image_spec
+	};
 
+	nlohmann::json record_json;
+	record.to_json(record_json);
+	
 	std::ofstream benchmark_file("benchmark.jsonl", std::ios::app);
-	benchmark_file << benchmark_data.dump() << std::endl;
+	benchmark_file << record_json.dump() << std::endl;
 }
 
+
+std::string file_name { "benchmark-image.ppm" };
 int main() {
 	// Image
 	ImageSpec image = image_specs::_1080();
@@ -56,7 +79,7 @@ int main() {
 	image_file.open(file_name);
 	write_ppm(image_file, pixel_colors, image);
 
-	record_benchmark(elapsed_time, render_settings);
+	record_benchmark(elapsed_time, render_settings, image);
 
 	std::cout << "\nDone.\n" << "Elapsed render time: " << elapsed_time.count() << " seconds.\n";
 }

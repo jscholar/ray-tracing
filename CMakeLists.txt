@@ -45,6 +45,6 @@ add_executable(benchmark
     scenes/example_scene.cpp
     src/io/json_conversions.cpp
 )
+target_compile_definitions(benchmark PRIVATE BUILD_CONFIG="$<CONFIG>")
 target_include_directories(benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(benchmark PRIVATE ray_tracing_core nlohmann_json::nlohmann_json)
-
