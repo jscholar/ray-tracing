@@ -2,8 +2,16 @@ cmake_minimum_required(VERSION 4.3.0)
 
 project(ray_tracing LANGUAGES CXX)
 
+include(FetchContent)
+
 ## Ensure that the compiler does not use any extensions to the C++ standard
 set(CMAKE_CXX_EXTENSIONS off)
+
+FetchContent_Declare(json
+    GIT_REPOSITORY https://github.com/nlohmann/json
+    GIT_TAG v3.12.0
+)
+FetchContent_MakeAvailable(json)
 
 add_library(ray_tracing_core STATIC
     src/io/color.cpp
@@ -35,7 +43,8 @@ target_link_libraries(ray_tracing PRIVATE ray_tracing_core)
 add_executable(benchmark
     apps/benchmark.cpp
     scenes/example_scene.cpp
+    src/io/json_conversions.cpp
 )
 target_include_directories(benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(benchmark PRIVATE ray_tracing_core)
+target_link_libraries(benchmark PRIVATE ray_tracing_core nlohmann_json::nlohmann_json)
 

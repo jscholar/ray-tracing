@@ -6,14 +6,28 @@
 #include "rendering/render_settings.h"
 #include "math/vec3.h"
 #include "scenes/example_scene.h"
+#include "io/json_conversions.h"
 
 #include <fstream>
 #include <string>
 #include <vector>
 #include <iostream>
 #include <chrono>
+#include <nlohmann/json.hpp>
 
 std::string file_name { "benchmark-image.ppm" };
+
+void record_benchmark(
+	const std::chrono::duration<double>& elapsed_time,
+	const RenderSettings& render_setting
+) {
+	nlohmann::json benchmark_data;
+	benchmark_data["elapsed_time"] = elapsed_time.count();
+	to_json(benchmark_data["render_settings"], render_setting);
+
+	std::ofstream benchmark_file("benchmark.jsonl", std::ios::app);
+	benchmark_file << benchmark_data.dump() << std::endl;
+}
 
 int main() {
 	// Image
@@ -42,5 +56,8 @@ int main() {
 	image_file.open(file_name);
 	write_ppm(image_file, pixel_colors, image);
 
+	record_benchmark(elapsed_time, render_settings);
+
 	std::cout << "\nDone.\n" << "Elapsed render time: " << elapsed_time.count() << " seconds.\n";
 }
+
